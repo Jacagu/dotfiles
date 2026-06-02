@@ -2,6 +2,7 @@ return {
   {
     'NeogitOrg/neogit',
     event = { 'BufReadPre', 'BufNewFile' },
+    enabled = true,
     lazy = true,
     cmd = 'Neogit',
     keys = {

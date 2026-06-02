@@ -1,78 +1,115 @@
-# Plugin Manager Zinit
-# Download Zinit, if it's not installed yet
-ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
-[ ! -d $ZINIT_HOME ] && mkdir -p "$(dirname $ZINIT_HOME)"
-[ ! -d $ZINIT_HOME/.git ] && git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
+zmodload zsh/zprof
 
-# Source/load zinit
-source "${ZINIT_HOME}/zinit.zsh"
+# ================================
+# PATH (ordenado y sin duplicados)
+# ================================
+
+export PATH="$HOME/.local/bin:$HOME/.bun/bin:$HOME/Library/pnpm:$PATH"
+
+# ================================
+# Zinit (Plugin Manager)
+# ================================
+
+ZINIT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/zinit/zinit.git"
+if [ ! -d "$ZINIT_HOME/.git" ]; then
+  mkdir -p "$(dirname "$ZINIT_HOME")"
+  git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
+fi
+
+source "$ZINIT_HOME/zinit.zsh"
+
+# ================================
+# Core Tools
+# ================================
 
 source <(fzf --zsh)
+eval "$(zoxide init --cmd cd zsh)"
 
-# Set default editor
+# ================================
+# Editor
+# ================================
+
 export EDITOR="nvim"
 export SUDO_EDITOR="$EDITOR"
 
-## ALIASES
-# fzf para interactive nvim
-alias inv='nvim $(fzf -m --preview="cat {}")'
-# intentui - mi cli de confianza para react-aria y tailwind based design system
-alias intentui='bunx @intentui/cli@latest'
-alias intentui-beta='bunx @intentui/cli@beta'
+# ================================
+# NVM
+# ================================
 
-# nvm
 export NVM_DIR="$HOME/.nvm"
-source $(brew --prefix nvm)/nvm.sh
-# export PATH="$(npm root -g):$PATH"
-export EDITOR="nvim"
+[ -s "$(brew --prefix nvm)/nvm.sh" ] && source "$(brew --prefix nvm)/nvm.sh"
 
-# Yazi setup 
-function y() {
-	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
-	yazi "$@" --cwd-file="$tmp"
-	if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-		builtin cd -- "$cwd"
-	fi
-	rm -f -- "$tmp"
-}
+# ================================
+# Bun
+# ================================
 
-# Zoxide
-eval "$(zoxide init --cmd cd zsh)"
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
-# Syntax Highlighting
+# ================================
+# PNPM
+# ================================
+
+export PNPM_HOME="$HOME/Library/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+
+# ================================
+# Conda (managed by conda init)
+# ================================
+
+# __conda_setup="$('/opt/anaconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
+# if [ $? -eq 0 ]; then
+#   eval "$__conda_setup"
+# elif [ -f "/opt/anaconda3/etc/profile.d/conda.sh" ]; then
+#   . "/opt/anaconda3/etc/profile.d/conda.sh"
+# else
+#   export PATH="/opt/anaconda3/bin:$PATH"
+# fi
+# unset __conda_setup
+
+# ================================
+# GHCup
+# ================================
+
+[ -f "$HOME/.ghcup/env" ] && . "$HOME/.ghcup/env"
+
+# ================================
+# Zinit Plugins
+# ================================
+
 zinit light zsh-users/zsh-syntax-highlighting
-# Autocompletions
 zinit light zsh-users/zsh-completions
-# Autosuggestions
-# zinit light zsh-users/zsh-autosuggestions
-# Fzf tab for completions
 zinit light Aloxaf/fzf-tab
 
-# SNIPPETS
-# Git snippets
+# OMZ Snippets
 zinit snippet OMZP::git
 zinit snippet OMZP::sudo
-zinit snippet OMZP::archlinux
 zinit snippet OMZP::aws
 zinit snippet OMZP::kubectl
 zinit snippet OMZP::kubectx
 zinit snippet OMZP::command-not-found
 
-autoload -U compinit && compinit # Automatically load automcompletions at startup of terminal
+autoload -Uz compinit
+compinit -C
 
-# oh-my-posh prompt
+# ================================
+# Prompt
+# ================================
+
 eval "$(oh-my-posh init zsh --config $HOME/.config/ohmyposh/zen.toml)"
 
-# Keybindings
-bindkey -e
-bindkey '^p' history-search-backward
-bindkey '^n' history-search-forward
-
+# ================================
 # History
+# ================================
+
 HISTFILE=~/.history
 HISTSIZE=10000
 SAVEHIST=$HISTSIZE
-HISTDUP=erase
+
 setopt appendHistory
 setopt shareHistory
 setopt hist_ignore_space
@@ -80,45 +117,56 @@ setopt hist_ignore_all_dups
 setopt hist_save_no_dups
 setopt hist_find_no_dups
 
-# Styling options
+# ================================
+# Completion Styling
+# ================================
+
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
-zstyle ':completion:*' list-colors '${(s.:.)LS_COLORS}'
 zstyle ':completion:*' menu no
 
+# ================================
 # Aliases
-alias ls='ls --color'
+# ================================
 
-# Created by `pipx` on 2025-01-29 18:18:12
-export PATH="$PATH:/home/jairocaballero/.local/bin"
+alias ls='eza -al --icons=always'
+# alias lstr='eza -a --oneline -ls=time --no-user --no-permissions --no-filesize --icons=always'
+alias tree='eza -a --oneline --tree --no-user --no-permissions --no-filesize --icons=always'
+alias inv='nvim $(fzf -m --preview="cat {}")'
+alias intentui='bunx @intentui/cli@latest'
+alias intentui-beta='bunx @intentui/cli@beta'
+# alias jj='jj log -n 10'
 
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/opt/anaconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
-else
-    if [ -f "/opt/anaconda3/etc/profile.d/conda.sh" ]; then
-        . "/opt/anaconda3/etc/profile.d/conda.sh"
-    else
-        export PATH="/opt/anaconda3/bin:$PATH"
-    fi
-fi
-unset __conda_setup
-# <<< conda initialize <<<
+# ================================
+# Yazi helper
+# ================================
 
-# source /usr/share/nvm/init-nvm.sh
+function y() {
+  local tmp="$(mktemp -t yazi-cwd.XXXXXX)" cwd
+  yazi "$@" --cwd-file="$tmp"
+  if cwd="$(cat "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+    cd "$cwd"
+  fi
+  rm -f "$tmp"
+}
 
-# pnpm
-export PNPM_HOME="/Users/jairocaballero/Library/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-# pnpm end
+# ================================
+# Carapace
+# ================================
+
+export CARAPACE_BRIDGES='zsh,fish,bash,inshellisense'
+zstyle ':completion:*' format $'\e[2;37mCompleting %d\e[m'
+source <(carapace _carapace)
+
+# ================================
+# Node global resolution (optional)
+# ================================
+
+export NODE_PATH=$(npm root -g)
 
 # bun completions
 [ -s "/Users/jairocaballero/.bun/_bun" ] && source "/Users/jairocaballero/.bun/_bun"
 
-# bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
+zprof
+export PATH="$HOME/Library/Python/3.13/bin:$PATH"
+export PATH="$HOME/Library/Python/3.13/bin:$PATH"
+export PATH="$HOME/.cargo/bin:$PATH"

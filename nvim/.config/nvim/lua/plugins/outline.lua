@@ -1,5 +1,6 @@
 return { -- show tree of symbols in the current file
   'hedyhli/outline.nvim',
+  enabled = false,
   cmd = 'Outline',
   keys = {
     { '<leader>lo', ':Outline<cr>', desc = 'symbols outline' },

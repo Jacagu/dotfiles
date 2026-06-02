@@ -50,6 +50,7 @@ return { -- Autoformat
         bash = { 'shfmt' },
         terraform = { 'terraform_fmt' },
         r = { 'air' },
+        haskell = { 'ormolu' },
       },
       formatters = {
         mystylua = {

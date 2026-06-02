@@ -43,6 +43,7 @@ return {
           'elixir',
           'eex',
           "gleam",
+          "haskell",
         },
         highlight = {
           enable = true,

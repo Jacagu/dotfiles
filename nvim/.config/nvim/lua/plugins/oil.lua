@@ -12,6 +12,9 @@ return { -- edit the file system as a buffer
   },
   config = function()
     require('oil').setup {
+      sort = {
+        { 'name', 'asc' },
+      },
       lsp_file_methods = {
         -- Enable or disable LSP file operations
         enabled = true,

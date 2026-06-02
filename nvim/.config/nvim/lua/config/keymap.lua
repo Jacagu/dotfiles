@@ -267,10 +267,39 @@ vim.keymap.set('n', ']d', function()
 end, { desc = 'next [d]iagnostic' })
 
 -- vim.keymap.set('n', '<leader>ll', vim.lsp.codelens.run, { desc = '[l]ens run' })
-vim.keymap.set('n', '<leader>lR', vim.lsp.buf.rename, { desc = '[l]sp [R]ename' })
+vim.keymap.set('n', '<leader>lR', function()
+  return ':IncRename ' .. vim.fn.expand '<cword>'
+end, { expr = true, desc = '[l]sp [R]ename' })
 vim.keymap.set('n', '<leader>lf', '<cmd>lua require("conform").format()<cr>', { desc = '[l]sp [f]ormat' })
 vim.keymap.set('v', '<leader>lf', '<cmd>lua require("conform").format()<cr>', { desc = '[l]sp [f]ormat' })
 
 -- My mappings
 vim.keymap.set('n', '<leader>ld', vim.diagnostic.open_float, { desc = 'open [d]iagnostics' })
 vim.keymap.set('v', '<leader>ld', vim.diagnostic.open_float, { desc = 'open [d]iagnostics' })
+vim.keymap.set('v', '<leader>ld', vim.diagnostic.open_float, { desc = 'open [d]iagnostics' })
+
+-- fold
+vim.keymap.set('n', 'z,', function()
+  vim.opt.foldlevel = 99
+end, { desc = 'open [d]iagnostics' })
+vim.keymap.set('n', 'z.', function()
+  vim.opt.foldlevel = 0
+end, { desc = 'open [d]iagnostics' })
+
+local current = 'ts_go'
+
+local function toggle_ts()
+  if current == 'ts_ls' then
+    vim.cmd 'LspStop ts_ls'
+    vim.cmd 'LspStart tsgo'
+    current = 'tsgo'
+    print 'Using tsgo'
+  else
+    vim.cmd 'LspStop tsgo'
+    vim.cmd 'LspStart ts_ls'
+    current = 'ts_ls'
+    print 'Using ts_ls'
+  end
+end
+
+vim.keymap.set('n', '<leader>tt', toggle_ts)

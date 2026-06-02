@@ -1,3 +1,3 @@
 return {
-        cmd = { '/opt/homebrew/bin/elixir-ls' },
-      }
+  cmd = { '/opt/homebrew/bin/elixir-ls' },
+}
